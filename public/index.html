@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlavorAI - Restaurant Assistant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: #0c1018;
+        color: #f5f5f5;
+        min-height: 100vh;
+        padding: 35px 18px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .app {
+        width: 100%;
+        max-width: 1050px;
+        min-height: 700px;
+        background: #131a25;
+        border: 1px solid #273244;
+        border-radius: 24px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+      }
+
+      /* Header */
+
+      .header {
+        padding: 22px 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #273244;
+        background: #151e2b;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+
+      .logo {
+        width: 45px;
+        height: 45px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #ff9f43, #ff6b35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        box-shadow: 0 5px 20px rgba(255, 139, 55, 0.2);
+      }
+
+      .brand h1 {
+        font-family: "Outfit", sans-serif;
+        font-size: 23px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+
+      .brand h1 span {
+        color: #ff9b45;
+      }
+
+      .brand p {
+        font-size: 11px;
+        color: #8e9aab;
+        margin-top: 3px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #1d2a2a;
+        border: 1px solid #29443b;
+        padding: 9px 14px;
+        border-radius: 30px;
+        font-size: 12px;
+        color: #70d6a4;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        background: #55d99a;
+        border-radius: 50%;
+        box-shadow: 0 0 10px #55d99a;
+      }
+
+      /* Hero section */
+
+      .hero {
+        padding: 40px 30px 25px;
+        text-align: center;
+        background: radial-gradient(
+          ellipse at top,
+          rgba(255, 143, 65, 0.11),
+          transparent 65%
+        );
+      }
+
+      .hero-tag {
+        display: inline-block;
+        padding: 7px 13px;
+        border: 1px solid #59402d;
+        background: #2a211b;
+        border-radius: 30px;
+        color: #ffb16b;
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 17px;
+      }
+
+      .hero h2 {
+        font-family: "Outfit", sans-serif;
+        font-size: clamp(27px, 5vw, 40px);
+        line-height: 1.2;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+
+      .hero h2 span {
+        color: #ff9b45;
+      }
+
+      .hero p {
+        color: #96a2b3;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      /* Chat area */
+
+      .chat-container {
+        width: 100%;
+        max-width: 780px;
+        margin: 10px auto 0;
+        padding: 0 25px;
+        flex: 1;
+      }
+
+      .chat {
+        min-height: 220px;
+        padding: 20px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .message {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .bot-avatar {
+        width: 37px;
+        height: 37px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #ff9f43, #ff6b35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+      }
+
+      .message-content {
+        max-width: 85%;
+      }
+
+      .message-name {
+        color: #ffad64;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 7px;
+      }
+
+      .bot-bubble {
+        background: #202b3a;
+        border: 1px solid #2c3a4d;
+        border-radius: 4px 15px 15px 15px;
+        padding: 15px 18px;
+        color: #dce3ec;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .user-message {
+        justify-content: flex-end;
+      }
+
+      .user-bubble {
+        background: linear-gradient(135deg, #e98236, #d95f2e);
+        color: white;
+        border-radius: 15px 4px 15px 15px;
+        padding: 13px 18px;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      /* Suggestions */
+
+      .suggestion-heading {
+        color: #8795a8;
+        font-size: 12px;
+        margin: 8px 0 13px;
+        font-weight: 600;
+      }
+
+      .suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 25px;
+      }
+
+      .suggestion {
+        background: #1b2635;
+        border: 1px solid #344154;
+        color: #c5d0de;
+        padding: 11px 15px;
+        border-radius: 12px;
+        font-size: 12px;
+        transition: 0.25s;
+      }
+
+      .suggestion:hover {
+        border-color: #ff9847;
+        color: #ffad64;
+        background: #292b30;
+      }
+
+      /* Input area */
+
+      .input-area {
+        padding: 20px 25px 25px;
+        border-top: 1px solid #273244;
+        background: #151e2b;
+      }
+
+      .input-wrapper {
+        max-width: 780px;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 9px 8px 18px;
+        background: #202b3a;
+        border: 1px solid #3a485a;
+        border-radius: 16px;
+        transition: 0.25s;
+      }
+
+      .input-wrapper:focus-within {
+        border-color: #ff9847;
+        box-shadow: 0 0 0 3px rgba(255, 152, 71, 0.08);
+      }
+
+      .input-wrapper input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: white;
+        font-family: inherit;
+        font-size: 14px;
+        padding: 12px 0;
+      }
+
+      .input-wrapper input::placeholder {
+        color: #8491a2;
+      }
+
+      .send-btn {
+        border: none;
+        outline: none;
+        background: linear-gradient(135deg, #ffa34d, #f07836);
+        color: white;
+        padding: 13px 22px;
+        border-radius: 11px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .send-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 18px rgba(255, 133, 55, 0.25);
+      }
+
+      .footer-note {
+        text-align: center;
+        color: #657286;
+        font-size: 11px;
+        margin-top: 15px;
+      }
+
+      /* Responsive */
+
+      @media (max-width: 600px) {
+        body {
+          padding: 0;
+        }
+
+        .app {
+          min-height: 100vh;
+          border-radius: 0;
+          border: none;
+        }
+
+        .header {
+          padding: 17px;
+        }
+
+        .brand h1 {
+          font-size: 20px;
+        }
+
+        .status {
+          font-size: 10px;
+          padding: 8px 10px;
+        }
+
+        .hero {
+          padding: 35px 18px 20px;
+        }
+
+        .chat-container {
+          padding: 0 16px;
+        }
+
+        .input-area {
+          padding: 16px;
+        }
+
+        .send-btn {
+          padding: 12px 15px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <!-- Header -->
+      <header class="header">
+        <div class="brand">
+          <div class="logo">🍽️</div>
+
+          <div>
+            <h1>Flavor<span>AI</span></h1>
+            <p>Restaurant Assistant</p>
+          </div>
+        </div>
+
+        <div class="status">
+          <span class="status-dot"></span>
+          AI Online
+        </div>
+      </header>
+
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-tag">✦ Your Personal AI Assistant</div>
+
+        <h2>
+          Good food. Great mood.<br />
+          <span>What are you craving?</span>
+        </h2>
+
+        <p>
+          Ask me anything about our menu. I'm here to make your food experience
+          easier.
+        </p>
+      </section>
+
+      <!-- Chat -->
+      <main class="chat-container">
+        <div id="chat" class="chat">
+          <div class="message">
+            <div class="bot-avatar">🤖</div>
+
+            <div class="message-content">
+              <div class="message-name">FlavorAI Assistant</div>
+
+              <div class="bot-bubble">
+                Hey there! 👋 Welcome to FlavorAI Created by <b>AMAN</b>. I'm your restaurant
+                assistant. I can help you explore our breakfast, lunch and
+                dinner menu.
+
+                <br /><br />
+                What would you like to know today? 😊<br>
+                ✨ TRY ASKING - <br>
+                 - What's in the Breakfast?<br>
+                 - What's in the Lunch?<br>
+                 - What's in the Dinner? <br> <br>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Suggested Questions -->
+        <!-- <div class="suggestion-heading">✨ TRY ASKING</div> -->
+
+        <!-- <div class="suggestions">
+          <div class="suggestion">🍳 Breakfast menu</div>
+          <div class="suggestion">🍛 Today's lunch</div>
+          <div class="suggestion">🍽️ Dinner options</div>
+          <div class="suggestion">🥗 What do you recommend?</div>
+        </div> -->
+      </main>
+
+      <!-- Input -->
+      <footer class="input-area">
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="userInput"
+            placeholder="Ask anything about our menu..."
+            autocomplete="off"
+          />
+
+          <button class="send-btn" onclick="sendMessage()">Send ↗</button>
+        </div>
+
+        <div class="footer-note">
+          Powered by Gemini AI & LangChain · FlavorAI © 2026
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      async function sendMessage() {
+        const input = document.getElementById("userInput").value;
+
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ input }),
+        });
+
+        const data = await res.json();
+
+        const chatDiv = document.getElementById("chat");
+        chatDiv.innerText += ` You: ${input}\n Bot: ${data.output}\n\n`;
+
+        document.getElementById("userInput").value = "";
+      }
+    </script>
+  </body>
+</html>
+
+<!-- 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+            font-family: sans-serif;
+            max-width: 600px;
+            margin: auto;
+            padding: 2rem;
+        }
+
+        input, button {
+            padding: 0.5rem;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        #chat {
+            white-space: pre-wrap;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h2> Restaurant AI Assistant</h2>
+    <div id="chat"></div>
+    <input type="text" id="userInput" placeholder="Ask me: What's on the dinner menu?">
+    <button onclick="sendMessage()">Send</button>
+</body>
+</html>
+ -->
+
+<!-- 
+-- user input
+// breakfast
+//POST (/api/chat) -> call agent
+return <-- show to the frontend -->
