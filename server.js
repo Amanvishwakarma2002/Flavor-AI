@@ -1,4 +1,3 @@
-
 import express from "express";
 import dotenv from "dotenv";
 import path from "path";
@@ -6,6 +5,7 @@ import path from "path";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { createAgent } from "langchain";
 import { DynamicStructuredTool } from "@langchain/core/tools";
+import { SerpAPI } from "@langchain/community/tools/serpapi";
 import { z } from "zod";
 
 dotenv.config();
@@ -19,109 +19,140 @@ const __dirname = path.resolve();
 
 // Check API key
 if (!process.env.GOOGLE_API_KEY) {
-    throw new Error("GOOGLE_API_KEY is missing in .env file");
+  throw new Error("GOOGLE_API_KEY is missing in .env file");
 }
 
 // LLM Model
 const model = new ChatGoogleGenerativeAI({
-    model: "gemini-3.5-flash-lite",
-    maxOutputTokens: 2048,
-    temperature: 0.7,
-    apiKey: process.env.GOOGLE_API_KEY
+  model: "gemini-3.5-flash-lite",
+  maxOutputTokens: 2048,
+  temperature: 0.7,
+  apiKey: process.env.GOOGLE_API_KEY,
 });
 
 // Restaurant Menu Tool
 const getMenuTool = new DynamicStructuredTool({
-    name: "getMenuTool",
+  name: "getMenuTool",
 
-    description:
-        "Returns today's restaurant menu for breakfast, lunch or dinner. Use this tool whenever the user asks about a menu.",
+  description:
+    "Returns today's restaurant menu for breakfast, lunch or dinner. Use this tool whenever the user asks about a menu.",
 
-    schema: z.object({
-        category: z.string().describe(
-            "Food category: breakfast, lunch or dinner"
-        )
-    }),
+  schema: z.object({
+    category: z.string().describe("Food category: breakfast, lunch or dinner"),
+  }),
 
-    func: async ({ category }) => {
+  func: async ({ category }) => {
+    const menus = {
+      breakfast: "Aloo paratha, Poha, Masala chai, Pasta",
+      lunch: "Paneer butter masala, Dal fry, Jeera rice, Roti",
+      dinner: "Veg biryani, Raita, Salad, Gulab jamun",
+    };
 
-        const menus = {
-            breakfast: "Aloo paratha, Poha, Masala chai, Pasta",
-            lunch: "Paneer butter masala, Dal fry, Jeera rice, Roti",
-            dinner: "Veg biryani, Raita, Salad, Gulab jamun"
-        };
-
-        return menus[category.toLowerCase()] ||
-            "No menu found for that category.";
-    }
+    return menus[category.toLowerCase()] || "No menu found for that category.";
+  },
 });
+
+// SerpAPI
+
+const searchTool = new SerpAPI();
 
 // Create Agent
 const agent = createAgent({
-    model,
-    tools: [getMenuTool],
+  model,
+  tools: [getMenuTool, searchTool],
 
-    systemPrompt:
-        "You are a helpful restaurant assistant. " +
-        "Use getMenuTool whenever a user asks about breakfast, lunch or dinner menu."
+  systemPrompt: `
+        You are a helpful and intelligent AI assistant.
+
+        Answer questions on any topic including programming,
+        technology, education, science, general knowledge,
+        restaurants and more.
+
+        Use getMenuTool only for restaurant menu queries.
+        Use search for current information, latest news,
+        weather and real-time queries.
+
+        For general questions, answer using your knowledge.
+        Never restrict yourself to restaurant-related questions.    
+    `,
 });
+
+console.log("SearchTool", searchTool.name);
+console.log("search Tool description", searchTool.description);
 
 // Frontend
 app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "public", "index.html"));
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
 // Chat API
 app.post("/api/chat", async (req, res) => {
+  const userInput = req.body.input;
 
-    const userInput = req.body.input;
+  console.log("userInput:", userInput);
 
-    console.log("userInput:", userInput);
+  try {
+    // // Invoke Agent
+    // const response = await agent.invoke({
+    //     messages: [
+    //         {
+    //             role: "user",
+    //             content: userInput
+    //         }
+    //     ]
+    // });
 
-    try {
+    // console.log("Agent full Response:", response);
 
-        // Invoke Agent
-        const response = await agent.invoke({
-            messages: [
-                {
-                    role: "user",
-                    content: userInput
-                }
-            ]
-        });
+    // // Get final answer
+    // const lastMessage = response.messages.at(-1);
 
-        console.log("Agent full Response:", response);
+    // return res.json({
+    //     output: lastMessage.content
+    // });
 
-        // Get final answer
-        const lastMessage = response.messages.at(-1);
+    const response = await agent.invoke({
+      messages: [
+        {
+          role: "user",
+          content: userInput,
+        },
+      ],
+    });
 
-        return res.json({
-            output: lastMessage.content
-        });
+    const lastMessage = response.messages.at(-1);
 
+    let output = lastMessage.content;
+
+    if (Array.isArray(output)) {
+      output = output
+        .map((item) => {
+          if (typeof item === "string") {
+            return item;
+          }
+
+          return item.text || item.content || JSON.stringify(item);
+        })
+        .join("\n");
     }
-    catch (err) {
+
+    return res.json({ output });
+  } catch (err) {
     console.error("Error during agent execution:");
     console.error(err);
 
     res.status(500).json({
-        output: err.message
+      output: err.message,
     });
-}
+  }
 
-    // Try-catch handles errors during API execution.
+  // Try-catch handles errors during API execution.
 });
 
 // Start Server
-app.listen(port, "0.0.0.0",() => {
-    console.log(`Server is running on port ${port}`);
+app.listen(port, "0.0.0.0", () => {
+  console.log(`Server is running on port ${port}`);
 });
-
-
-
-
-
-
 
 // Chat API
 // app.post("/chat", async (req, res) => {
@@ -163,29 +194,6 @@ app.listen(port, "0.0.0.0",() => {
 
 // Start Server
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // import express from "express"
 // import dotenv from "dotenv";
 // import path from "path";
@@ -201,9 +209,7 @@ app.listen(port, "0.0.0.0",() => {
 // const app = express();
 // app.use(express.json());
 
-
 // const __dirname = path.resolve();
-
 
 // const model = new ChatGoogleGenerativeAI({
 //     model: "models/gemini-2.5-flash",
@@ -231,7 +237,6 @@ app.listen(port, "0.0.0.0",() => {
 
 // })
 
-
 // //Now at the 3rd step we have to create Agent using createToolCallingAgent
 
 // const prompt = ChatPromptTemplate.fromMessages([
@@ -245,7 +250,6 @@ app.listen(port, "0.0.0.0",() => {
 // ])
 
 // //now AI agent is ready to recieve questions and decide.
-
 
 // const agent = createAgent({
 //     model,
@@ -261,7 +265,6 @@ app.listen(port, "0.0.0.0",() => {
 //     tools: [getMenuTool],
 // })
 
-
 // app.get("/",(req,res)=>{
 //     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 // })
@@ -269,8 +272,3 @@ app.listen(port, "0.0.0.0",() => {
 // app.listen(port,()=>{
 //     console.log(`Server is running on port http://localhost:$(port)`);
 // })
-
-
-
-
- 

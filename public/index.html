@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FlavorAI - Restaurant Assistant</title>
+    <title>FavourAI-Assistant</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -377,8 +377,8 @@
           <div class="logo">🍽️</div>
 
           <div>
-            <h1>Flavor<span>AI</span></h1>
-            <p>Restaurant Assistant</p>
+            <h1>Favour<span>AI</span></h1>
+            <p>AI Assistant</p>
           </div>
         </div>
 
@@ -393,13 +393,12 @@
         <div class="hero-tag">✦ Your Personal AI Assistant</div>
 
         <h2>
-          Good food. Great mood.<br />
-          <span>What are you craving?</span>
+          Think. Ask. Discover.<br />
+          <span>Your curiosity starts here.</span>
         </h2>
 
         <p>
-          Ask me anything about our menu. I'm here to make your food experience
-          easier.
+          Ask anything, explore new ideas, and get intelligent answers with FlavorAI.
         </p>
       </section>
 
@@ -413,17 +412,19 @@
               <div class="message-name">FlavorAI Assistant</div>
 
               <div class="bot-bubble">
-                Hey there! 👋 Welcome to FlavorAI Created by <b>AMAN</b>. I'm your restaurant
-                assistant. I can help you explore our breakfast, lunch and
-                dinner menu.
+                Hey there! 👋 Welcome to **FlavorAI** Your intelligent AI
+                companion, created by <b>AMAN</b>. Whether it's coding, technology,
+                learning, problem-solving, or just curiosity, I'm here to help.
+                ✨ Ask me anything. Let's explore, learn, and create something
+                amazing together!
 
                 <br /><br />
-                What would you like to know today? 😊<br>
-                ✨ TRY ASKING - <br>
-                 - What's in the Breakfast?<br>
-                 - What's in the Lunch?<br>
-                 - What's in the Dinner? <br> <br>
-
+                What would you like to know today? 😊<br />
+                ✨ TRY ASKING - <br />
+                - What is the future of AI?<br />
+                - Explain how JWT authentication works in Node.js.?<br />
+                - Who won the latest major international cricket tournament? <br />
+                <br />
               </div>
             </div>
           </div>
@@ -459,7 +460,7 @@
       </footer>
     </div>
 
-    <script>
+    <!-- <script>
       async function sendMessage() {
         const input = document.getElementById("userInput").value;
 
@@ -477,6 +478,57 @@
         chatDiv.innerText += ` You: ${input}\n Bot: ${data.output}\n\n`;
 
         document.getElementById("userInput").value = "";
+      }
+    </script>  -->
+
+    <script>
+      async function sendMessage() {
+        const input = document.getElementById("userInput").value.trim();
+
+        if (!input) return;
+
+        const chatDiv = document.getElementById("chat");
+
+        chatDiv.innerText += `You: ${input}\nBot: Thinking...\n\n`;
+
+        document.getElementById("userInput").value = "";
+
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ input }),
+          });
+
+          const data = await res.json();
+
+          let output = data.output;
+
+          // Handle array of content objects
+          if (Array.isArray(output)) {
+            output = output
+              .map((item) => {
+                if (typeof item === "string") return item;
+                return item.text || item.content || JSON.stringify(item);
+              })
+              .join("\n");
+          }
+
+          // Handle other object responses
+          if (typeof output === "object" && output !== null) {
+            output = JSON.stringify(output, null, 2);
+          }
+
+          chatDiv.innerText = chatDiv.innerText.replace(
+            "Bot: Thinking...",
+            `Bot: ${output || data.error || "No response received."}`,
+          );
+        } catch (error) {
+          chatDiv.innerText += "Error: Something went wrong.\n";
+          console.error(error);
+        }
       }
     </script>
   </body>
